@@ -1,0 +1,67 @@
+// Device Telemetry (MODULE_TELEMETRY) ve Quick Actions (MODULE_QUICK_ACTIONS).
+syntax = "proto3";
+
+package nexus.v1;
+
+import "nexus/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+enum ChargingState {
+  CHARGING_STATE_UNSPECIFIED = 0;
+  CHARGING_STATE_DISCHARGING = 1;
+  CHARGING_STATE_CHARGING = 2;
+  CHARGING_STATE_FULL = 3;
+}
+
+enum PowerSource {
+  POWER_SOURCE_UNSPECIFIED = 0;
+  POWER_SOURCE_BATTERY = 1;
+  POWER_SOURCE_AC = 2;
+  POWER_SOURCE_USB = 3;
+  POWER_SOURCE_WIRELESS = 4;
+}
+
+enum RingerMode {
+  RINGER_MODE_UNSPECIFIED = 0;
+  RINGER_MODE_NORMAL = 1;
+  RINGER_MODE_VIBRATE = 2;
+  RINGER_MODE_SILENT = 3;
+}
+
+// Değişiklik olunca ve istek gelince gönderilir (periyodik değil).
+message TelemetrySnapshot {
+  uint32 battery_percent = 1; // 0-100
+  ChargingState charging = 2;
+  PowerSource power_source = 3;
+  RingerMode ringer_mode = 4;
+  bool do_not_disturb = 5;
+  string wifi_ssid = 6; // izin yoksa boş
+  int64 measured_at_ms = 7;
+  bool power_save_mode = 8;
+}
+
+message TelemetryRequest {}
+
+enum QuickActionKind {
+  QUICK_ACTION_KIND_UNSPECIFIED = 0;
+  QUICK_ACTION_KIND_RING = 1; // Telefonumu Bul: sessizdeyken bile en yüksek sesle çal
+  QUICK_ACTION_KIND_STOP_RING = 2;
+  QUICK_ACTION_KIND_SET_RINGER_MODE = 3;
+  QUICK_ACTION_KIND_LOCK_SCREEN = 4; // ileride; Faz 4 kapsamında değerlendirilecek
+}
+
+message QuickActionRequest {
+  bytes request_id = 1;
+  QuickActionKind kind = 2;
+  RingerMode ringer_mode = 3; // SET_RINGER_MODE için
+  uint32 ring_seconds = 4; // RING için, varsayılan 30, en fazla 120
+}
+
+message QuickActionResult {
+  bytes request_id = 1;
+  bool ok = 2;
+  Error error = 3;
+}

@@ -1,0 +1,75 @@
+// Tel üzerindeki her çerçevenin kökü.
+// Çerçeve biçimi: 4 bayt büyük-endian uzunluk + Envelope baytları. Bkz. PROTOCOL.md §2.
+syntax = "proto3";
+
+package nexus.v1;
+
+import "nexus/v1/clipboard.proto";
+import "nexus/v1/common.proto";
+import "nexus/v1/file_transfer.proto";
+import "nexus/v1/handshake.proto";
+import "nexus/v1/heartbeat.proto";
+import "nexus/v1/notification.proto";
+import "nexus/v1/pairing.proto";
+import "nexus/v1/telemetry.proto";
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+message Envelope {
+  // Gönderene göre tekdüze artan sıra numarası (bağlantı başına 1'den başlar).
+  uint64 seq = 1;
+  // Bu çerçeve bir isteğe yanıtsa isteğin seq değeri; değilse 0.
+  uint64 reply_to = 2;
+  // Gönderenin saatine göre gönderim anı (yalnız gecikme ölçümü ve günlük için).
+  int64 sent_at_ms = 3;
+
+  // Numara aralıkları modüllere ayrılmıştır:
+  //   10-29 çekirdek/handshake, 30-49 eşleşme, 50-59 heartbeat,
+  //   100-199 pano, 200-299 dosya, 300-399 bildirim, 400-499 telemetri ve hızlı eylemler.
+  oneof body {
+    Hello hello = 10;
+    HelloAck hello_ack = 11;
+    Goodbye goodbye = 12;
+    Error error = 13;
+
+    PairQrRequest pair_qr_request = 30;
+    PairQrResponse pair_qr_response = 31;
+    PairSasCommit pair_sas_commit = 32;
+    PairSasKey pair_sas_key = 33;
+    PairSasReveal pair_sas_reveal = 34;
+    PairSasConfirm pair_sas_confirm = 35;
+    PairResult pair_result = 36;
+    PairAbort pair_abort = 37;
+    Unpair unpair = 38;
+
+    Ping ping = 50;
+    Pong pong = 51;
+
+    ClipboardUpdate clipboard_update = 100;
+    ClipboardAck clipboard_ack = 101;
+
+    FileOffer file_offer = 200;
+    FileAccept file_accept = 201;
+    FileReject file_reject = 202;
+    FileChunk file_chunk = 203;
+    FileEntryDone file_entry_done = 204;
+    FileProgress file_progress = 205;
+    FileComplete file_complete = 206;
+    FileCancel file_cancel = 207;
+
+    NotificationPosted notification_posted = 300;
+    NotificationRemoved notification_removed = 301;
+    NotificationIconRequest notification_icon_request = 302;
+    NotificationIcon notification_icon = 303;
+    NotificationAction notification_action = 304;
+    NotificationDismiss notification_dismiss = 305;
+    NotificationActionResult notification_action_result = 306;
+
+    TelemetryRequest telemetry_request = 400;
+    TelemetrySnapshot telemetry_snapshot = 401;
+    QuickActionRequest quick_action_request = 410;
+    QuickActionResult quick_action_result = 411;
+  }
+}

@@ -1,0 +1,42 @@
+name: protocol
+
+on:
+  pull_request:
+    paths:
+      - "packages/protocol/**"
+      - ".github/workflows/protocol.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/protocol/**"
+      - ".github/workflows/protocol.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  buf:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/protocol
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: buf kur
+        run: npm install -g @bufbuild/buf@1.76.0
+      - name: Biçim
+        run: buf format --diff --exit-code
+      - name: Lint
+        run: buf lint
+      - name: Derleme
+        run: buf build
+      - name: Kırıcı değişiklik (main'e göre)
+        # main'de henüz şema yoksa (ilk PR) bu adım atlanır.
+        run: |
+          if git cat-file -e origin/main:packages/protocol/buf.yaml 2>/dev/null; then
+            buf breaking --against "../../.git#branch=origin/main,subdir=packages/protocol"
+          else
+            echo "main'de şema yok, breaking kontrolü atlandı."
+          fi

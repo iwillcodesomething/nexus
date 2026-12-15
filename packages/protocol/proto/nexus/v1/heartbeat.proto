@@ -1,0 +1,19 @@
+// Canlılık kontrolü.
+syntax = "proto3";
+
+package nexus.v1;
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+// Her iki taraf da gönderebilir. Alan taraf hemen Pong ile yanıtlar.
+message Ping {
+  uint64 nonce = 1;
+}
+
+message Pong {
+  uint64 nonce = 1; // Ping.nonce'un aynısı
+  // Pong gönderenin o anki pil durumu gibi ağır olmayan ipuçları buraya eklenmez;
+  // telemetri ayrı modüldür. Bu mesaj bilerek küçük tutulur.
+}

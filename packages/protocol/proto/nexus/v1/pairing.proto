@@ -1,0 +1,74 @@
+// Güvenli eşleşme. Akışlar ve kriptografik ayrıntılar: docs/PROTOCOL.md §4.
+syntax = "proto3";
+
+package nexus.v1;
+
+import "nexus/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+enum PairingMethod {
+  PAIRING_METHOD_UNSPECIFIED = 0;
+  // Mac ekranındaki QR: Mac sertifika parmak izi + tek kullanımlık sır içerir.
+  PAIRING_METHOD_QR = 1;
+  // 6 haneli kod karşılaştırma (SAS): iki ekranda aynı kod görünür, kullanıcı iki tarafta onaylar.
+  PAIRING_METHOD_SAS = 2;
+}
+
+// --- QR akışı (istemci = QR'ı okuyan Android) ---
+
+// İstemci -> sunucu. proof = HMAC-SHA256(qr_secret, "nexus-pair-qr-v1/client" || fp_server || fp_client || client_nonce)
+message PairQrRequest {
+  bytes client_nonce = 1; // 32 bayt
+  bytes proof = 2;
+}
+
+// Sunucu -> istemci. proof = HMAC-SHA256(qr_secret, "nexus-pair-qr-v1/server" || fp_server || fp_client || client_nonce)
+message PairQrResponse {
+  bool ok = 1;
+  bytes proof = 2;
+  Error error = 3;
+}
+
+// --- SAS akışı (istemci = bağlantıyı açan taraf) ---
+
+// 1) İstemci -> sunucu: kendi geçici P-256 anahtarına bağlanma (commitment).
+//    commitment = SHA-256(client_eph_pub || client_nonce)
+message PairSasCommit {
+  bytes commitment = 1;
+}
+
+// 2) Sunucu -> istemci: sunucunun geçici anahtarı ve nonce'u.
+message PairSasKey {
+  bytes server_eph_pub = 1; // P-256, X9.63 sıkıştırılmamış (65 bayt)
+  bytes server_nonce = 2; // 32 bayt
+}
+
+// 3) İstemci -> sunucu: kendi anahtarını ve nonce'unu açar. Sunucu commitment'ı doğrular.
+message PairSasReveal {
+  bytes client_eph_pub = 1;
+  bytes client_nonce = 2;
+}
+
+// 4) Her iki taraf da 6 haneli kodu gösterir. Kullanıcı onaylayınca/ret edince gönderilir.
+//    confirm_mac = HMAC-SHA256(k_confirm, "nexus-pair-sas-v1/confirm" || role || transcript_hash)
+message PairSasConfirm {
+  bool user_confirmed = 1;
+  bytes confirm_mac = 2;
+}
+
+// Her iki akış için son durum (sunucu -> istemci).
+message PairResult {
+  bool paired = 1;
+  Error error = 2;
+}
+
+// Herhangi bir anda iptal.
+message PairAbort {
+  ErrorCode reason = 1;
+}
+
+// Eşleşmeyi kaldırma (kontrol kanalında). Alan taraf da güvenilir listeden siler.
+message Unpair {}

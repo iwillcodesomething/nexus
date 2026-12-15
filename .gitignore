@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+*.apk
+*.aab
+
+# İmza malzemesi (şifresiz hâli asla repoya girmez)
+*.keystore
+*.jks
+*.p12
+!**/*.enc
+
+# Diğer
+node_modules/
+*.log
