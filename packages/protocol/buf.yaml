@@ -1,0 +1,11 @@
+# Nexus protokol şeması için buf yapılandırması.
+# Tamamen çevrimdışı çalışır: uzak bağımlılık (BSR) yok.
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - WIRE_JSON

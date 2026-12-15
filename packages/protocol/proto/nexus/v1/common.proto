@@ -1,0 +1,66 @@
+// Nexus protokolü: ortak tipler.
+// Kurallar için bkz. docs/PROTOCOL.md
+syntax = "proto3";
+
+package nexus.v1;
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+// Cihaz türü. Yeni türler sona eklenir, numaralar asla değişmez.
+enum DeviceKind {
+  DEVICE_KIND_UNSPECIFIED = 0;
+  DEVICE_KIND_MAC = 1;
+  DEVICE_KIND_PHONE = 2;
+  DEVICE_KIND_TABLET = 3;
+  DEVICE_KIND_WATCH = 4;
+}
+
+// Modül kimlikleri. Hello içinde yetenek pazarlığında kullanılır.
+enum Module {
+  MODULE_UNSPECIFIED = 0;
+  MODULE_CORE = 1; // handshake, heartbeat, hata. Her zaman var.
+  MODULE_CLIPBOARD = 2;
+  MODULE_FILE_DROP = 3;
+  MODULE_NOTIFICATIONS = 4;
+  MODULE_TELEMETRY = 5;
+  MODULE_QUICK_ACTIONS = 6;
+}
+
+// Bir modülün desteklenen sürümü.
+message ModuleCapability {
+  Module module = 1;
+  // Modülün kendi sürümü (1'den başlar). Taraflar ortak en küçük sürümü kullanır.
+  uint32 version = 2;
+}
+
+// Protokol sürümü. major farklıysa bağlantı reddedilir; minor geriye uyumludur.
+message ProtocolVersion {
+  uint32 major = 1;
+  uint32 minor = 2;
+}
+
+// Hata kodları. Tüm modüller bu ortak kümeyi kullanır.
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_CODE_UNSUPPORTED_VERSION = 1;
+  ERROR_CODE_UNSUPPORTED_MODULE = 2;
+  ERROR_CODE_MALFORMED = 3;
+  ERROR_CODE_NOT_PAIRED = 4;
+  ERROR_CODE_PAIRING_FAILED = 5;
+  ERROR_CODE_RATE_LIMITED = 6;
+  ERROR_CODE_TOO_LARGE = 7;
+  ERROR_CODE_NOT_FOUND = 8;
+  ERROR_CODE_PERMISSION_DENIED = 9; // işletim sistemi izni yok (ör. bildirim erişimi)
+  ERROR_CODE_CHECKSUM_MISMATCH = 10;
+  ERROR_CODE_CANCELLED = 11;
+  ERROR_CODE_BUSY = 12;
+  ERROR_CODE_INTERNAL = 13;
+}
+
+message Error {
+  ErrorCode code = 1;
+  // İnsan için kısa açıklama (günlük amaçlı, arayüzde gösterilmez).
+  string detail = 2;
+}
