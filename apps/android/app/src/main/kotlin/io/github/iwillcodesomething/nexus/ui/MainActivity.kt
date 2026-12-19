@@ -152,11 +152,12 @@ private fun PairCard(vm: PairingViewModel) {
             else camera.launch(Manifest.permission.CAMERA)
         }, modifier = Modifier.fillMaxWidth()) { Text("QR kodu okut") }
     }
-    val pairable = nearby.filter { it.pairingMode }
+    // Eşleşme modundakiler önce; mod işareti geç güncellenebildiği için hepsi gösterilir.
+    val pairable = nearby.sortedByDescending { it.pairingMode }
     Section {
         Text("Yakındaki Mac'ler", fontWeight = FontWeight.SemiBold)
         if (pairable.isEmpty()) {
-            Text("Eşleşme modunda bir Mac görünmüyor. İki cihaz aynı Wi-Fi'da (ya da telefonun hotspot'unda) olmalı.",
+            Text("Yakında Nexus açık bir Mac görünmüyor. İki cihaz aynı Wi-Fi'da (ya da telefonun hotspot'unda) olmalı.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         pairable.forEach { mac ->
@@ -166,7 +167,8 @@ private fun PairCard(vm: PairingViewModel) {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text("Mac · ${mac.id16.take(6)}")
-                    Text("6 haneli kodla eşleş", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (mac.pairingMode) "6 haneli kodla eşleş" else "Önce Mac'te \"Yeni cihaz eşle\"yi aç",
+                        fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text("›", fontSize = 22.sp)
             }

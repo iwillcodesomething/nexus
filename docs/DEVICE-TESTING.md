@@ -6,8 +6,9 @@ Faz 1'in son çıkış ölçütü (Ç-5) gerçek cihazda denenir: Galaxy S25+ (y
 
 **Mac**
 1. Release sayfasından `Nexus-macOS.zip`'i indir, çift tıkla, çıkan `Nexus.app`'i **Uygulamalar** klasörüne sürükle.
-2. Nexus'u aç. "Doğrulanamadı" uyarısı çıkarsa: **Sistem Ayarları › Gizlilik ve Güvenlik**'te en altta Nexus için **Yine de Aç**'a bas, sonra tekrar aç. (Apple Developer hesabı olmadığı için bu adım bir kez gerekir.)
+2. Nexus'u aç. "Doğrulanamadı" uyarısı çıkarsa: **Sistem Ayarları › Gizlilik ve Güvenlik**'te en altta Nexus için **Yine de Aç**'a bas, sonra tekrar aç. (Apple Developer hesabı olmadığı için bu adım bir kez gerekir.) Bu seçenek görünmezse Terminal'de: `xattr -dr com.apple.quarantine /Applications/Nexus.app`
 3. "Yerel ağdaki cihazları bulmak istiyor" sorusuna **İzin Ver**.
+   Anahtar zinciri (keychain) erişimi sorulursa Mac parolanı yazıp **Her Zaman İzin Ver**'e bas; Nexus kimlik anahtarını orada tutar.
 4. Menü çubuğunda telefon simgesi görünür. Durum satırında "Hazır · port …" yazmalı.
 
 **Galaxy**
