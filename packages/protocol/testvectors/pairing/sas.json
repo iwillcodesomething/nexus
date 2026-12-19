@@ -1,0 +1,18 @@
+{
+  "description": "PROTOCOL §4.5. Özel anahtarlar 32 baytlık büyük-endian skalerdir.",
+  "fp_server": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+  "fp_client": "101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f",
+  "client_eph_priv": "8460498ae577d04ef3f601cecad26deed25024350591ea7fa3f938ceb498edcd",
+  "client_eph_pub": "04308f76ab72c46fb9d82b4da3e7c72386051de6a68f8e6890037fcb7e8f8a3939eea7a6bfa5afec8a9175380f8c34c16b4748db21fbc4420e62f7754885d04e53",
+  "client_nonce": "000306090c0f1215181b1e2124272a2d303336393c3f4245484b4e5154575a5d",
+  "server_eph_priv": "e8eaf5cad25cfbfdd8934289cf187e17405b5b88ef63589585f815e952b378a5",
+  "server_eph_pub": "0472e0749ebf4f799a2d6461c8feeb44f97a2640a341a09a894ff35dba235ad2d45768f1b4bf78ad4c3c510196b3d3373ef37a7e7e19ee294f7303de992ebf1b8e",
+  "server_nonce": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0efeeedecebeae9e8e7e6e5e4e3e2e1e0",
+  "commitment": "3e7fe3603240c48700dcc4bb2350ff91dc613b890cf602d3bf58051bfa0dfed8",
+  "shared_secret": "6c022e317fbe038c94ac7240ac5a3e86239fd0058dace4e60e75b82343d4c3ab",
+  "transcript": "65a4f98d59b8dae38577841f9aa3b39b486248b9610e4b0298ad5b501e6cc8f9",
+  "code": "498910",
+  "k_confirm": "c2239dbebf31504553e8e3e3eee12ab7cba6ad087a8025b7bed20475b7161722",
+  "confirm_client": "7fbba6b4a7f8b7bc5e4594561249652e8062f36e46c3acbca933fba2386e8989",
+  "confirm_server": "d6de444633df51bbcd842e18e71c56c320ae723a77078f6d728f40757687a68e"
+}
