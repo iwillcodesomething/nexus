@@ -17,7 +17,8 @@ let package = Package(
     targets: [
         .target(
             name: "NexusProtocol",
-            dependencies: [.product(name: "SwiftProtobuf", package: "swift-protobuf")]
+            dependencies: [.product(name: "SwiftProtobuf", package: "swift-protobuf")],
+            exclude: ["README.md"]
         ),
         .target(
             name: "NexusCore",

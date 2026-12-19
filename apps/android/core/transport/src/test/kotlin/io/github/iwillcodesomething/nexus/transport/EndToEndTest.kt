@@ -121,7 +121,12 @@ class EndToEndTest {
         val first = withTimeout(5_000) { client.state.filterIsInstance<LinkState.Connected>().first() }
         s1.close()
         withTimeout(5_000) { first.session.closed.await() }
-        val s2 = server(port = port)
+        // Eski dinleyici soketin çekirdekte tamamen kapanması birkaç yüz ms sürebilir.
+        var s2: NexusServer? = null
+        val deadline = System.currentTimeMillis() + 10_000
+        while (s2 == null) {
+            s2 = runCatching { server(port = port) }.getOrElse { if (System.currentTimeMillis() > deadline) throw it; delay(200); null }
+        }
         client.nudge()
         val second = withTimeout(10_000) {
             client.state.filterIsInstance<LinkState.Connected>().first { it.session !== first.session }
