@@ -1,6 +1,8 @@
 # Faz 1 Planı — Keşif + Güvenli Eşleşme + Ping/Pong
 
-> Durum: **plan, onay bekliyor.** Bu fazda yalnızca iskelet kurulur; pano, dosya, bildirim, telemetri modülleri yok.
+> Durum: **uygulandı (PR #2), cihaz denemesi bekliyor.** Bu fazda yalnızca iskelet kurulur; pano, dosya, bildirim, telemetri modülleri yok.
+>
+> Plandan sapmalar: Swift protobuf kodu repoya işlenmiyor (K-19); Mac uygulaması şimdilik ad-hoc imzalı (K-20); `NEARBY_WIFI_DEVICES` istenmiyor (K-22); Android keşif kodu `app` modülünde (ayrı `core/discovery` yok, tek Android modülü Linux'ta çekirdek testlerini kolaylaştırıyor).
 
 ## Hedef
 
