@@ -26,3 +26,8 @@ captures/
 # Diğer
 node_modules/
 *.log
+
+# Üretilen Swift protobuf kodu (tools/gen-proto.sh)
+apps/macos/NexusKit/Sources/NexusProtocol/**/*.pb.swift
+apps/macos/NexusKit/Sources/NexusProtocol/*.pb.swift
+apps/macos/build/

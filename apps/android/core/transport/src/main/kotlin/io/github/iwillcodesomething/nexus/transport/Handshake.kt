@@ -54,7 +54,9 @@ object Tls {
     }
 
     fun listen(context: SSLContext, port: Int = 0): SSLServerSocket {
-        val server = context.serverSocketFactory.createServerSocket(port) as SSLServerSocket
+        val server = context.serverSocketFactory.createServerSocket() as SSLServerSocket
+        server.reuseAddress = true // yeniden başlatmada aynı porta hemen bağlanabilmek için
+        server.bind(java.net.InetSocketAddress(port))
         server.enabledProtocols = arrayOf("TLSv1.3")
         server.needClientAuth = true
         server.sslParameters = server.sslParameters.apply {

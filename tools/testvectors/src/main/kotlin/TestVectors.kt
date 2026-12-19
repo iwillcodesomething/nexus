@@ -63,6 +63,14 @@ fun main(args: Array<String>) {
         "confirm_server" to PairingCrypto.confirmMac(sas.kConfirm, "server", t).toHex(),
     ))
 
+    // ---- Kimlik parmak izi (Swift SPKI'yi X9.63 noktadan kurar; Java PublicKey.encoded kullanır) ----
+    File(out, "pairing/identity.json").writeText(json(
+        "description" to "PROTOCOL §4.1: device_id = SHA-256(SPKI DER)",
+        "public_key_x963" to pa.toHex(),
+        "spki_der" to a.public.encoded.toHex(),
+        "device_id" to io.github.iwillcodesomething.nexus.security.Fingerprint.of(a.public).toHex(),
+    ))
+
     // ---- QR ----
     val secret = ByteArray(16) { (0x55 xor it).toByte() }
     val cn = ByteArray(32) { (it + 1).toByte() }

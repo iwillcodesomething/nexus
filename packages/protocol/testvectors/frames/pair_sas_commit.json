@@ -1,5 +1,5 @@
 {
-  "frame_hex": "0000002708028202220a203e7fe3603240c48700dcc4bb2350ff91dc613b890cf602d3bf58051bfa0dfed8",
+  "frame_hex": "0000002708028202220a20abb0f0eda64e39d15e1dbdd53033dd29f9c8bf4f2eda53b7d72643d3fe8fe6aa",
   "seq": "2",
-  "pair_sas_commit.commitment": "3e7fe3603240c48700dcc4bb2350ff91dc613b890cf602d3bf58051bfa0dfed8"
+  "pair_sas_commit.commitment": "abb0f0eda64e39d15e1dbdd53033dd29f9c8bf4f2eda53b7d72643d3fe8fe6aa"
 }

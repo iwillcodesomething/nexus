@@ -24,6 +24,7 @@ class Connection(val socket: SSLSocket, private val maxFrame: Int = FrameCodec.M
 
     val peerId: ByteArray = Fingerprint.of(socket.session.peerCertificates[0] as java.security.cert.X509Certificate)
     val remoteAddress: String = socket.inetAddress.hostAddress
+    val remotePort: Int = socket.port
 
     @Volatile var lastReceivedAtMs: Long = System.currentTimeMillis(); private set
     @Volatile var lastSentAtMs: Long = System.currentTimeMillis(); private set

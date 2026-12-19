@@ -1,0 +1,40 @@
+name: release
+
+# Sürüm çıkarma: v ile başlayan bir etiket itildiğinde (ör. v0.1.0) Android APK ile
+# Mac uygulamasını derleyip GitHub Release'e koyar.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+  macos:
+    uses: ./.github/workflows/macos.yml
+    secrets: inherit
+  publish:
+    needs: [android, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexus-apk
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Nexus-macOS
+          path: dist
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la dist
+          (cd dist && sha256sum nexus.apk Nexus-macOS.zip > SHA256SUMS.txt)
+          gh release create "$TAG" dist/nexus.apk dist/Nexus-macOS.zip dist/SHA256SUMS.txt \
+            --verify-tag --title "Nexus $TAG" --notes-file docs/RELEASE-NOTES.md --latest

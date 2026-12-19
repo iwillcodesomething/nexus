@@ -5,7 +5,7 @@ wire = "5.5.1"
 coroutines = "1.10.2"
 serialization = "1.9.0"
 bouncycastle = "1.81"
-composeBom = "2025.06.01"
+composeBom = "2025.06.00"
 activityCompose = "1.10.1"
 lifecycle = "2.9.1"
 camerax = "1.4.2"
@@ -24,6 +24,7 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.ref = "lifecycle" }
 camerax-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 camerax-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
