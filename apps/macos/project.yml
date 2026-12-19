@@ -1,0 +1,47 @@
+# XcodeGen tanımı. .xcodeproj repoda tutulmaz; CI'da `xcodegen generate` ile üretilir.
+name: Nexus
+options:
+  bundleIdPrefix: io.github.iwillcodesomething.nexus
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+packages:
+  NexusKit:
+    path: NexusKit
+targets:
+  Nexus:
+    type: application
+    platform: macOS
+    sources:
+      - path: Nexus
+    info:
+      path: Nexus/Info.plist
+      properties:
+        CFBundleDisplayName: Nexus
+        CFBundleName: Nexus
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: "14.0"
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        NSLocalNetworkUsageDescription: Nexus, Galaxy cihazlarınla yalnızca bu yerel ağ üzerinden bağlantı kurar.
+        NSBonjourServices:
+          - _nexus._tcp
+        NSHumanReadableCopyright: Apache-2.0
+    entitlements:
+      path: Nexus/Nexus.entitlements
+      properties: {}
+    dependencies:
+      - package: NexusKit
+        product: NexusCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.iwillcodesomething.nexus.mac
+        PRODUCT_NAME: Nexus
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: NO
+        COMBINE_HIDPI_IMAGES: YES

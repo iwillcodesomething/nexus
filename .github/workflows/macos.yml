@@ -1,0 +1,79 @@
+name: macos
+
+on:
+  pull_request:
+    paths: ["apps/macos/**", "packages/protocol/**", "tools/gen-proto.sh", "tools/interop/**", "apps/android/core/**", ".github/workflows/macos.yml"]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araçlar
+        run: brew install protobuf swift-protobuf xcodegen
+      - name: Protobuf Swift kodu
+        run: tools/gen-proto.sh
+      - name: NexusKit testleri
+        working-directory: apps/macos/NexusKit
+        run: swift test
+      - name: Xcode projesi
+        working-directory: apps/macos
+        run: xcodegen generate
+      - name: Derle (Release, imzasız)
+        working-directory: apps/macos
+        run: |
+          xcodebuild -project Nexus.xcodeproj -scheme Nexus -configuration Release \
+            -derivedDataPath build -destination 'platform=macOS,arch=arm64' \
+            CODE_SIGNING_ALLOWED=NO build | tail -30
+      - name: İmzala (ad-hoc)
+        working-directory: apps/macos
+        # Sabit kendi imzalı sertifika (DECISIONS K-06) henüz açık; şimdilik ad-hoc imza.
+        run: |
+          app=build/Build/Products/Release/Nexus.app
+          codesign --force --deep --sign - --entitlements Nexus/Nexus.entitlements "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          ditto -c -k --keepParent "$app" Nexus-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexus-macOS
+          path: apps/macos/Nexus-macOS.zip
+          retention-days: 14
+
+  interop:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Araçlar
+        run: brew install protobuf swift-protobuf
+      - name: Protobuf Swift kodu
+        run: tools/gen-proto.sh
+      - name: Swift test sunucusu
+        working-directory: apps/macos/NexusKit
+        run: swift build -c release --product nexus-testserver
+      - name: Kotlin istemci
+        working-directory: apps/android
+        run: ./gradlew -Pnexus.jvmOnly=true :tools:interop:installDist --no-daemon -q
+      - name: Uçtan uca (Swift sunucu ↔ Kotlin istemci)
+        run: |
+          log=$RUNNER_TEMP/server.log
+          apps/macos/NexusKit/.build/release/nexus-testserver --auto-confirm > "$log" 2>&1 &
+          pid=$!
+          for i in $(seq 1 60); do grep -q '^QR=' "$log" && break; sleep 1; done
+          cat "$log"
+          set +e
+          tools/interop/build/install/interop/bin/interop "$log"
+          rc=$?
+          kill $pid
+          echo "--- sunucu günlüğü ---"; cat "$log"
+          exit $rc
