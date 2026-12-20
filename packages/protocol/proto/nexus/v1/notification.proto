@@ -1,0 +1,72 @@
+// Notification Mirroring modülü (MODULE_NOTIFICATIONS). Yön: Android -> Mac.
+syntax = "proto3";
+
+package nexus.v1;
+
+import "nexus/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+message NotificationActionInfo {
+  string action_id = 1; // Android tarafında üretilen kararlı kimlik ("0", "1", ...)
+  string title = 2; // "Yanıtla", "Okundu olarak işaretle"
+  // true ise Mac metin kutusu gösterir (Android RemoteInput).
+  bool accepts_text = 3;
+  string text_placeholder = 4;
+}
+
+message NotificationPosted {
+  // Android StatusBarNotification.key. Güncelleme ve kaldırma için anahtar.
+  string key = 1;
+  string package_name = 2;
+  string app_name = 3;
+  string title = 4;
+  string text = 5;
+  string sub_text = 6;
+  int64 posted_at_ms = 7;
+  // Uygulama simgesi (PNG, en fazla 128x128). Aynı simge tekrar yollanmaz:
+  // icon_hash gönderilir, alıcı önbellekte yoksa NotificationIconRequest ile ister.
+  bytes icon_hash = 8;
+  repeated NotificationActionInfo actions = 9;
+  bool is_ongoing = 10; // kalıcı bildirimler (müzik vb.) varsayılan olarak yansıtılmaz
+  string category = 11; // "msg", "call", "email" ...
+  string conversation_title = 12;
+  bool is_group_summary = 13;
+  // true ise içerik Android tarafından gizlenmiş (Android 15 hassas içerik, ör. tek kullanımlık kod).
+  bool content_redacted = 14;
+}
+
+message NotificationRemoved {
+  string key = 1;
+}
+
+message NotificationIconRequest {
+  bytes icon_hash = 1;
+}
+
+message NotificationIcon {
+  bytes icon_hash = 1;
+  bytes png = 2;
+}
+
+// Mac -> Android: kullanıcı Mac'te bir eylem seçti.
+message NotificationAction {
+  string key = 1;
+  string action_id = 2;
+  string reply_text = 3; // accepts_text eylemleri için
+  bytes request_id = 4;
+}
+
+// Mac -> Android: bildirimi telefonda da kapat.
+message NotificationDismiss {
+  string key = 1;
+}
+
+// Android -> Mac: eylemin sonucu.
+message NotificationActionResult {
+  bytes request_id = 1;
+  bool ok = 2;
+  Error error = 3;
+}

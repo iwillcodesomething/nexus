@@ -1,0 +1,45 @@
+// Universal Clipboard modülü (MODULE_CLIPBOARD).
+syntax = "proto3";
+
+package nexus.v1;
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+enum ClipKind {
+  CLIP_KIND_UNSPECIFIED = 0;
+  CLIP_KIND_TEXT = 1;
+  CLIP_KIND_URL = 2;
+  CLIP_KIND_IMAGE = 3;
+}
+
+message ClipItem {
+  ClipKind kind = 1;
+  string mime_type = 2; // "text/plain", "text/uri-list", "image/png", "image/jpeg"
+  // Satır içi veri. Bir ClipboardUpdate'teki tüm öğelerin toplamı en fazla 768 KiB;
+  // daha büyükse data boş kalır ve file_ref kullanılır.
+  bytes data = 3;
+  // Büyük görsel: File Drop modülündeki aktarım kimliği (ayrı kanal üzerinden gelir).
+  bytes file_ref = 4;
+  uint64 size_bytes = 5;
+}
+
+// Bir taraftaki pano değiştiğinde gönderilir.
+message ClipboardUpdate {
+  // Panonun ilk çıktığı cihaz. Alıcı bunu asla geri göndermez.
+  bytes origin_device_id = 1;
+  // İçerik özeti: SHA-256( kind || mime || data ) tüm öğeler için sırayla.
+  // Döngü önlemenin ana anahtarı. Bkz. PROTOCOL.md §6.
+  bytes content_hash = 2;
+  // Kaynak cihazdaki mantıksal saat (her yerel değişiklikte +1).
+  uint64 origin_clock = 3;
+  int64 copied_at_ms = 4;
+  repeated ClipItem items = 5;
+}
+
+// Alıcı panoya yazdıktan sonra (ya da yazmadığında) bildirir.
+message ClipboardAck {
+  bytes content_hash = 1;
+  bool applied = 2;
+}

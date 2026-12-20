@@ -1,0 +1,67 @@
+// Bağlantı açılışı (TLS kurulduktan sonra ilk çerçeveler).
+syntax = "proto3";
+
+package nexus.v1;
+
+import "nexus/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+// Bağlantıyı açan taraf (istemci) TLS kurulur kurulmaz Hello gönderir.
+// Dinleyen taraf (sunucu) HelloAck ile yanıtlar. HelloAck gelmeden başka çerçeve gönderilmez.
+message Hello {
+  ProtocolVersion version = 1;
+  // Cihaz kimliği: kimlik sertifikasının SubjectPublicKeyInfo'sunun SHA-256'sı (32 bayt).
+  // Alıcı bunu TLS'te gördüğü sertifikadan kendisi hesaplar ve karşılaştırır.
+  bytes device_id = 2;
+  string device_name = 3; // ör. "Ekrem'in S25+"
+  DeviceKind device_kind = 4;
+  string app_version = 5; // ör. "0.1.0 (12)"
+  repeated ModuleCapability capabilities = 6;
+  // Gönderenin tercih ettiği heartbeat aralığı (ms). Taraflar büyük olanı kullanır.
+  uint32 heartbeat_interval_ms = 7;
+  // Bağlantının amacı.
+  ChannelKind channel = 8;
+  // channel == CHANNEL_KIND_BULK ise hangi dosya aktarımına ait olduğu.
+  bytes transfer_id = 9;
+  // channel == CHANNEL_KIND_BULK ise kontrol kanalında verilen tek kullanımlık jeton.
+  bytes bulk_token = 10;
+}
+
+enum ChannelKind {
+  CHANNEL_KIND_UNSPECIFIED = 0;
+  CHANNEL_KIND_CONTROL = 1; // kalıcı kontrol kanalı (cihaz çifti başına bir tane)
+  CHANNEL_KIND_PAIRING = 2; // eşleşme oturumu (sertifika henüz güvenilir değil)
+  CHANNEL_KIND_BULK = 3; // büyük dosya verisi için ayrı bağlantı
+}
+
+message HelloAck {
+  bool accepted = 1;
+  ProtocolVersion version = 2; // pazarlık sonucu
+  bytes device_id = 3;
+  string device_name = 4;
+  DeviceKind device_kind = 5;
+  string app_version = 6;
+  // İki tarafın da desteklediği modüller (kesişim), ortak sürümleriyle.
+  repeated ModuleCapability capabilities = 7;
+  uint32 heartbeat_interval_ms = 8; // uygulanacak aralık
+  // Oturum kimliği (16 rastgele bayt). Günlüklerde bağlantıları ayırt etmek için.
+  bytes session_id = 9;
+  // accepted == false ise neden.
+  Error error = 10;
+}
+
+// Bağlantıyı düzgün kapatma bildirimi (ör. Mac uykuya giriyor).
+message Goodbye {
+  GoodbyeReason reason = 1;
+}
+
+enum GoodbyeReason {
+  GOODBYE_REASON_UNSPECIFIED = 0;
+  GOODBYE_REASON_SHUTDOWN = 1;
+  GOODBYE_REASON_SLEEP = 2;
+  GOODBYE_REASON_UNPAIRED = 3; // karşı taraf eşleşmeyi sildi
+  GOODBYE_REASON_REPLACED = 4; // aynı cihazdan yeni bir kontrol bağlantısı geldi
+}

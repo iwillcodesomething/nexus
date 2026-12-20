@@ -1,0 +1,81 @@
+// High-Speed File Drop modülü (MODULE_FILE_DROP).
+// Kontrol mesajları kontrol kanalında, veri ayrı BULK kanalında akar.
+syntax = "proto3";
+
+package nexus.v1;
+
+import "nexus/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "io.github.iwillcodesomething.nexus.protocol.v1";
+option swift_prefix = "Nx";
+
+// Aktarılacak tek bir dosya (klasörler dosya listesine açılır).
+message FileEntry {
+  uint32 index = 1; // aktarım içindeki sıra
+  // Klasör kökünden göreli yol, '/' ayraçlı. "..", mutlak yol ve boş parça yasak.
+  string relative_path = 2;
+  uint64 size_bytes = 3;
+  string mime_type = 4;
+  int64 modified_at_ms = 5;
+  // Dosyanın tamamının SHA-256'sı. Gönderen bilmiyorsa boş bırakır ve FileEntryDone'da yollar.
+  bytes sha256 = 6;
+}
+
+// Gönderen -> alıcı: teklif.
+message FileOffer {
+  bytes transfer_id = 1; // 16 rastgele bayt
+  string display_name = 2; // "tatil.mp4" ya da "Belgeler (34 dosya)"
+  uint64 total_bytes = 3;
+  repeated FileEntry entries = 4;
+  uint32 chunk_size = 5; // önerilen parça boyutu (varsayılan 262144)
+}
+
+// Alıcı -> gönderen: kabul. BULK kanalını açmak için jeton verir.
+message FileAccept {
+  bytes transfer_id = 1;
+  bytes bulk_token = 2; // 32 rastgele bayt, tek kullanımlık, 60 sn geçerli
+  // Devam ettirme: index -> zaten elde olan bayt sayısı (yarım kalmış aktarım).
+  map<uint32, uint64> resume_offsets = 3;
+  uint32 chunk_size = 4; // kabul edilen parça boyutu
+}
+
+message FileReject {
+  bytes transfer_id = 1;
+  Error error = 2;
+}
+
+// BULK kanalında gönderen -> alıcı. Parçalar sırayla gelir.
+message FileChunk {
+  bytes transfer_id = 1;
+  uint32 entry_index = 2;
+  uint64 offset = 3;
+  bytes data = 4; // en fazla chunk_size bayt
+}
+
+// BULK kanalında gönderen -> alıcı: bir dosyanın bittiği.
+message FileEntryDone {
+  bytes transfer_id = 1;
+  uint32 entry_index = 2;
+  bytes sha256 = 3;
+}
+
+// Kontrol kanalında alıcı -> gönderen: ilerleme (en sık 4 Hz).
+message FileProgress {
+  bytes transfer_id = 1;
+  uint64 received_bytes = 2;
+}
+
+// Kontrol kanalında alıcı -> gönderen: tüm dosyalar doğrulandı ya da hata.
+message FileComplete {
+  bytes transfer_id = 1;
+  bool ok = 2;
+  // Doğrulaması başarısız olan dosyaların index'leri.
+  repeated uint32 failed_entries = 3;
+  Error error = 4;
+}
+
+// Her iki yönde: iptal.
+message FileCancel {
+  bytes transfer_id = 1;
+}

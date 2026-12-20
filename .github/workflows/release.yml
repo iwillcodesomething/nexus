@@ -1,0 +1,49 @@
+name: release
+
+# Sürüm çıkarma. İki yol:
+#  1) GitHub'da Releases › "Draft a new release" ile v ile başlayan bir etiket (ör. v0.1.0) seçip yayınlamak:
+#     bu iş akışı APK'yı ve Mac uygulamasını derleyip o sürüme ekler, notları docs/RELEASE-NOTES.md'den yazar.
+#  2) v ile başlayan bir etiketi itmek: sürümü kendisi oluşturur.
+on:
+  release:
+    types: [published]
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+  macos:
+    uses: ./.github/workflows/macos.yml
+    secrets: inherit
+  publish:
+    needs: [android, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexus-apk
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Nexus-macOS
+          path: dist
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la dist
+          (cd dist && sha256sum nexus.apk Nexus-macOS.zip > SHA256SUMS.txt)
+          if [ "${{ github.event_name }}" = "release" ]; then
+            gh release upload "$TAG" dist/nexus.apk dist/Nexus-macOS.zip dist/SHA256SUMS.txt --clobber
+            gh release edit "$TAG" --title "Nexus $TAG" --notes-file docs/RELEASE-NOTES.md
+          else
+            gh release create "$TAG" dist/nexus.apk dist/Nexus-macOS.zip dist/SHA256SUMS.txt \
+              --verify-tag --title "Nexus $TAG" --notes-file docs/RELEASE-NOTES.md --latest
+          fi

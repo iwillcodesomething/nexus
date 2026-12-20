@@ -1,0 +1,9 @@
+{
+  "frame_hex": "0000006208015a5e0801120208011a20a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf220b4d6163426f6f6b2041697228013209302e312e30202831293a040801100140b0ea014a1001010101010101010101010101010101",
+  "seq": "1",
+  "hello_ack.accepted": "true",
+  "hello_ack.device_id": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+  "hello_ack.device_name": "MacBook Air",
+  "hello_ack.device_kind": "1",
+  "hello_ack.heartbeat_interval_ms": "30000"
+}

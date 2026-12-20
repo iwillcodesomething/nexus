@@ -1,0 +1,11 @@
+{
+  "frame_hex": "0000005f0801525b0a0208011220101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f1a1a456b72656d27696e205332352b20c49fc3bcc59fc4b1c3b6c3a720022a09302e312e302028312932040801100138b0ea014001",
+  "seq": "1",
+  "hello.version.major": "1",
+  "hello.device_id": "101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f",
+  "hello.device_name": "Ekrem'in S25+ ğüşıöç",
+  "hello.device_kind": "2",
+  "hello.heartbeat_interval_ms": "30000",
+  "hello.channel": "1",
+  "hello.capabilities.count": "1"
+}
