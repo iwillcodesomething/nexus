@@ -23,3 +23,7 @@ Durum: **Karar** (uygulanacak) · **Öneri** (senin onayını bekliyor) · **Aç
 | K-16 | Galaxy Watch4 | İlk beş fazın kapsamı dışında. | Karar |
 | K-17 | QR okuma | CameraX + ZXing (Apache-2.0), tamamen çevrimdışı. Google'ın kod tarayıcısı ilk kullanımda modül indirdiği ve Play hizmetlerine bağlı olduğu için seçilmedi. | Karar |
 | K-18 | Uygulama kimliği | Android paket adı ve Java paketi `io.github.iwillcodesomething.nexus` (sana ait bir alan adı olmadığı için GitHub hesabına bağlı). macOS bundle id `io.github.iwillcodesomething.nexus.mac`. | Karar |
+| K-19 | Swift protobuf kodu | K-11'in yerine geçer (yalnız Swift kısmı): `.pb.swift` dosyaları repoya işlenmez, CI'da ve Mac'te `tools/gen-proto.sh` ile üretilir. Neden: Linux geliştirme ortamında Swift üreticisi yok; üretilen kodun şemadan kopması böylece imkânsız. | Karar |
+| K-20 | Faz 1 macOS imzası | Sabit kendi imzalı sertifika (K-06) doğrulanana kadar Mac uygulaması ad-hoc imzalanır. Etkisi: güncellemelerde Yerel Ağ izni ve anahtar erişimi yeniden sorulabilir. | Karar (geçici) |
+| K-21 | APK imzası | `NEXUS_IMZA_PAROLA` repo sırrı varsa kalıcı anahtar (şifreli olarak repoda), yoksa her derlemede geçici anahtar. Geçici anahtarla imzalı sürüm güncellenirken uygulamanın kaldırılıp kurulması gerekir. | Karar |
+| K-22 | Android 16 yerel ağ izni | Faz 1'de `NEARBY_WIFI_DEVICES` istenmiyor; Android 16'da koruma isteğe bağlı. Zorunlu hale geldiğinde eklenecek. | Karar |
